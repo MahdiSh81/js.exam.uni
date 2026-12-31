@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>فروشگاه</title>
+    <style>
+        body {
+            font-family: Tahoma;
+            margin: 30px;
+        }
+        h2 {
+            color: darkblue;
+        }
+        button {
+            padding: 5px;
+            font-family: Tahoma;
+        }
+    </style>
+</head>
+<body>
+    <h2>محصولات</h2>
+    <div id="products"></div>
+
+    <h2>سبد خرید</h2>
+    <div id="cart"></div>
+    <p id="count"></p>
+    <p id="total"></p>
+
+    <script>
+        var products = [
+            {name: "دفتر", price: 50000, stock: 3},
+            {name: "مداد", price: 10000, stock: 5},
+            {name: "پاک‌کن", price: 15000, stock: 0}
+        ];
+
+        var cart = [];
+
+        function showProducts() {
+            var text = "";
+
+            for (var i = 0; i < products.length; i++) {
+                text += "<p>" + products[i].name;
+                text += " - قیمت: " + products[i].price + " تومان";
+                text += " - موجودی: " + products[i].stock + " ";
+
+                if (products[i].stock == 0) {
+                    text += "<button disabled>افزودن به سبد خرید</button>";
+                } else {
+                    text += "<button onclick='addProduct(" + i + ")'>افزودن به سبد خرید</button>";
+                }
+                text += "</p>";
+            }
+
+            document.getElementById("products").innerHTML = text;
+        }
+
+        function addProduct(i) {
+            if (products[i].stock == 0) {
+                return;
+            }
+
+            var found = false;
+
+            for (var j = 0; j < cart.length; j++) {
+                if (cart[j].index == i) {
+                    cart[j].count++;
+                    found = true;
+                    break;
+                }
+            }
+
+            if (found == false) {
+                cart.push({index: i, count: 1});
+            }
+
+            products[i].stock--;
+            showProducts();
+            showCart();
+        }
+
+        function removeProduct(j) {
+            var i = cart[j].index;
+            products[i].stock += cart[j].count;
+            cart.splice(j, 1);
+            showProducts();
+            showCart();
+        }
+
+        function showCart() {
+            var text = "";
+            var count = 0;
+            var total = 0;
+
+            for (var j = 0; j < cart.length; j++) {
+                var i = cart[j].index;
+                text += "<p>" + products[i].name + " - تعداد: " + cart[j].count;
+                text += " <button onclick='removeProduct(" + j + ")'>حذف</button></p>";
+                count += cart[j].count;
+                total += products[i].price * cart[j].count;
+            }
+
+            document.getElementById("cart").innerHTML = text;
+            document.getElementById("count").innerHTML = "تعداد محصولات: " + count;
+            document.getElementById("total").innerHTML = "مبلغ کل خرید: " + total + " تومان";
+        }
+
+        showProducts();
+        showCart();
+    </script>
+</body>
+</html>
